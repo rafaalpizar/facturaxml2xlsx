@@ -1,0 +1,19 @@
+* Factura Electrónica to Excel
+
+** Generate Models
+#+begin_src bash
+$ xsdata factura_electronica/especificacion/4.3/FacturaElectronica_V4.3.xsd --package factura_electronica.especificacion
+========= xsdata v24.7 / Python 3.12.4 / Platform linux =========
+
+Parsing schema file:///home/rafa/devel/factura2excel/factura_electronica/especificacion/4.3/FacturaElectronica_V4.3.xsd
+Compiling schema file:///home/rafa/devel/factura2excel/factura_electronica/especificacion/4.3/FacturaElectronica_V4.3.xsd
+Builder: 16 main and 18 inner classes
+Analyzer input: 16 main and 18 inner classes
+Analyzer output: 24 main and 7 inner classes
+Generating package: init
+Generating package: init
+Generating package: factura_electronica.especificacion.factura_electronica_v4_3
+Warnings: 2
+warning: Resource not found file:///home/rafa/devel/factura2excel/factura_electronica/xmldsig-core-schema.xsd
+warning: Reset absent type: Signature
+#+end_src
