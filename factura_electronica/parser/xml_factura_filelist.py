@@ -1,8 +1,8 @@
-import logging
 import re
 from pathlib import Path
 from factura_electronica.especificacion.factura_electronica_v4_3 import FacturaElectronica
 from xsdata.formats.dataclass.parsers import XmlParser
+import logging
 
 logger = logging.getLogger(__name__)
 
@@ -13,7 +13,6 @@ class XmlFacturaFileList:
     def __init__(self, file_list):
         self._xml_parser = XmlParser()
         self.file_list = file_list
-        self.factura_string_list = list()
         self.factura_dataclass_list = list()
         self._parse_facturas()
 
@@ -25,22 +24,27 @@ class XmlFacturaFileList:
         """Open XML files and store string into a list
 
         CLASS FIELD UPDATED:
-        factura_string_list
+        factura_dataclass_list
         """
         for xmlfile in self.file_list:
-            # reads the xml
-            xml_string = Path(xmlfile).read_text()
-            # remove signature from xml
-            xml_string_nosignature = self._remove_signature(xml_string)
-            # append xml string to list
-            self.factura_string_list.append(xml_string_nosignature)
+            try:
+                # reads the xml
+                logger.info("%s reading xml file", xmlfile)
+                xml_string = Path(xmlfile).read_text()
+                # remove signature from xml
+                logger.info("%s removing signature", xmlfile) 
+                xml_string_nosignature = self._remove_signature(xml_string)
+                # parse xml
+                logger.info("%s parsing xml file", xmlfile)
+                factura_dataclass = self._xml_parser.from_string(xml_string_nosignature, FacturaElectronica)
+                self.factura_dataclass_list.append(factura_dataclass)
+            except Exception as e:
+                logger.warning("Skipping xml file %s due to errors, details: %s", xmlfile, e)
+    
         
     def _parse_facturas(self):
+        logger.info("Start xml files parse processing")
         self._load_files()
-        for factura_string in self.factura_string_list:
-            # parse xml string with FacturaElectronica module
-            factura_dataclass = self._xml_parser.from_string(factura_string, FacturaElectronica)
-            self.factura_dataclass_list.append(factura_dataclass)
 
     @property
     def parsed_data(self):

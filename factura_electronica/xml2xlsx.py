@@ -5,12 +5,11 @@ from dataclasses import asdict as dc_asdict
 from decimal import Decimal
 import pandas as pd
 from factura_electronica.especificacion.factura_electronica_v4_3 import FacturaElectronica
+from factura_electronica.parser.xml_factura_filelist import XmlFacturaFileList
 
 logger = logging.getLogger(__name__)
 
-from factura_electronica.parser.xml_factura_filelist import XmlFacturaFileList
-
-class FactXml2Xlsx:
+class Xml2Xlsx:
     # common fields to extract and copy into a table dict
     FACTURA_MAIN_FIELDS = ["clave", "codigo_actividad", "numero_consecutivo", "fecha_emision"]
     FACTURA_EMISOR_FIELDS = ["nombre", "nombre_comercial", "correo_electronico"]
@@ -142,10 +141,14 @@ class FactXml2Xlsx:
 
     def table_decimal_to_float(self):
         """Convert item from Decimal to float"""
+        # iterate over sheets
         for k1 in self._facturas_datatable.keys():
+            # iterate over rows
             for l2 in range(len(self._facturas_datatable[k1])):
+                # iterate over cells
                 for k3 in self._facturas_datatable[k1][l2].keys():
                     if isinstance(self._facturas_datatable[k1][l2][k3], Decimal):
+                        # convert decimal object to float object
                         self._facturas_datatable[k1][l2][k3] = float(self._facturas_datatable[k1][l2][k3])
     
     def to_excel(self, xlsx_output_filename):
@@ -155,12 +158,5 @@ class FactXml2Xlsx:
         with pd.ExcelWriter(xlsx_output_filename, engine='xlsxwriter', datetime_format='YYYY-MM-DD HH:MM:SS') as writer:
             for sheet_name, records in self._facturas_datatable.items():
                 df = pd.DataFrame(records)
-                #df = df.apply(pd.to_numeric, downcast='float')
                 df.to_excel(writer, sheet_name=sheet_name, index=True)
-                
-xml_file_list = ["/tmp/temporal/test.xml","/tmp/temporal/test.xml"]
-
-xml_factura = FactXml2Xlsx(xml_file_list)
-xml_factura.table_process()
-xml_factura.to_excel("/tmp/temporal/test.xlsx")
-
+            
