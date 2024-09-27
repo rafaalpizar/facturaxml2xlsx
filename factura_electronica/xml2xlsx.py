@@ -1,5 +1,4 @@
 import logging
-
 from dataclasses import fields as dc_fields
 from dataclasses import asdict as dc_asdict
 from decimal import Decimal
@@ -62,6 +61,7 @@ class Xml2Xlsx:
     def _get_single_linea_detalle(self, single_linea_detalle):
         """Return a plain dict from a single linea_detalle information"""
         dict_linea_detalle = dc_asdict(single_linea_detalle)
+
         # extract impouestos array
         impuestos = dict_linea_detalle.pop('impuesto')
         dict_impuestos = dict()
@@ -73,6 +73,21 @@ class Xml2Xlsx:
                 key = f'imp{count_impuestos}-{ik}'
                 dict_impuestos[key] = iv
             count_impuestos += 1
+
+        # extract descuento array
+        descuentos = dict_linea_detalle.pop('descuento')
+        dict_descuentos = dict()
+        count_descuentos = 0
+        # descuentos is an dict array and this create a plain dict saved in dict_descuentos
+        # dk - descuento key, dv - descuento value
+        for descuento in descuentos:
+            for dk,dv in descuento.items():
+                key = f'desc{count_descuentos}-{dk}'
+                dict_descuentos[key] = dv
+            count_descuentos += 1
+
+        # update main dictionary
+        dict_linea_detalle.update(dict_descuentos)
         dict_linea_detalle.update(dict_impuestos)
         return dict_linea_detalle
 

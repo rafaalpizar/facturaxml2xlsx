@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+
 import argparse
 import logging
 from factura_electronica.xml2xlsx import Xml2Xlsx
