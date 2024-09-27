@@ -55,6 +55,8 @@ class Xml2Xlsx:
                                                   self.FACTURA_RECEPTOR_ID_FIELDS, prefix="ReceptorId"))
         # convert XmlDateTime object to regular DateTime without timezone to export to excel
         common_info["fecha_emision"] = common_info["fecha_emision"].to_datetime().replace(tzinfo=None)
+        common_info["anno_emision"] = common_info["fecha_emision"].year
+        common_info["mes_emision"] = common_info["fecha_emision"].month
         return common_info
 
     def _get_single_linea_detalle(self, single_linea_detalle):
