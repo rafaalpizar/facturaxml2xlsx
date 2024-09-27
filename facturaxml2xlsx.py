@@ -34,15 +34,14 @@ def main():
         for handler in main_logger.handlers:
             handler.setLevel(cli.verbose)
 
-    print(cli.input)
-    print(cli.output)
-
     main_logger.info("Start Factura Electrónica XML to XLSX conversion")
+    main_logger.info("Processing %d files", len(cli.input))
     xml_factura = Xml2Xlsx(cli.input)
     main_logger.info("Process tables")
     xml_factura.table_process()
     main_logger.info("Export to Excel file")
     xml_factura.to_excel(cli.output)
+    main_logger.info("Process end")
 
     
     # xml_file_list = ["/tmp/temporal/test.xml","/tmp/temporal/test.xml"]
