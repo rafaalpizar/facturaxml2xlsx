@@ -1,1 +1,4 @@
-xsdata[cli,lxml,soap]
+pandas==2.2.3
+XlsxWriter==3.2.0
+xlsxwriter
+xsdata==24.9

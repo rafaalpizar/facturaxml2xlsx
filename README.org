@@ -1,6 +1,36 @@
 * Factura Electrónica to Excel
 
-** Generate Models
+** Requirements
+To install requirements execute the following command:
+
+#+begin_src bash
+pip3 install -r requiremtes.txt
+#+end_src
+
+** Usage
+#+begin_src bash
+./facturaxml2xlsx.py -v -i ~/documents/residencial_elizabeth/casa_g11/facturas_electridad_xml/*xml -o /tmp/temporal/test.xlsx
+#+end_src
+
+** Help
+#+begin_src bash
+$ ./facturaxml2xlsx.py -h
+usage: facturaxml2xlsx.py [-h] -i [INPUT ...] -o OUTPUT [-v]
+
+Parse several xml files from facturas electrónicas and generate an Excel file
+
+options:
+  -h, --help            show this help message and exit
+  -i [INPUT ...], --input [INPUT ...]
+                        One o more xml files to parse
+  -o OUTPUT, --output OUTPUT
+                        Destination Excel filename
+  -v, --verbose         Show extra information about parsing process
+
+This program does no handle all errors
+#+end_src
+** THIS IS JUST FOR DOCUMENTING PROCEDURE Generate Models
+This code is not needed to run this program, just to ducument how to generate factura electronica class model
 #+begin_src bash
 $ xsdata factura_electronica/especificacion/4.3/FacturaElectronica_V4.3.xsd --package factura_electronica.especificacion
 ========= xsdata v24.7 / Python 3.12.4 / Platform linux =========
@@ -17,3 +47,4 @@ Warnings: 2
 warning: Resource not found file:///home/rafa/devel/factura2excel/factura_electronica/xmldsig-core-schema.xsd
 warning: Reset absent type: Signature
 #+end_src
+
