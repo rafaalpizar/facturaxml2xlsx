@@ -1,6 +1,6 @@
 import re
 from pathlib import Path
-from fact_v4_3.specification.factura_electronica_v4_3 import FacturaElectronica
+from fact_v4_4.specification.factura_electronica_v4_4 import FacturaElectronica
 from xsdata.formats.dataclass.parsers import XmlParser
 import logging
 

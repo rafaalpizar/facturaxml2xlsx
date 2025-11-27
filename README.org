@@ -4,7 +4,7 @@
 To install requirements execute the following command:
 
 #+begin_src bash
-pip3 install -r requiremtes.txt
+pip3 install -r requirements.txt
 #+end_src
 
 ** Usage
@@ -29,22 +29,24 @@ options:
 
 This program does no handle all errors
 #+end_src
+
+
 ** THIS IS JUST FOR DOCUMENTING PROCEDURE Generate Models
 This code is not needed to run this program, just to ducument how to generate factura electronica class model
+# Factura Electrónica v4.4 Python Class Generation based on xsd file
 #+begin_src bash
-$ xsdata factura_electronica/especificacion/4.3/FacturaElectronica_V4.3.xsd --package factura_electronica.especificacion
+$ xsdata FacturaElectronica_V4.4.xsd --package fact_v4_4.specification
 ========= xsdata v24.7 / Python 3.12.4 / Platform linux =========
 
-Parsing schema file:///home/rafa/devel/factura2excel/factura_electronica/especificacion/4.3/FacturaElectronica_V4.3.xsd
-Compiling schema file:///home/rafa/devel/factura2excel/factura_electronica/especificacion/4.3/FacturaElectronica_V4.3.xsd
-Builder: 16 main and 18 inner classes
-Analyzer input: 16 main and 18 inner classes
-Analyzer output: 24 main and 7 inner classes
+Parsing schema file:///tmp/temporal/scheme/FacturaElectronica_V4.4.xsd
+Compiling schema file:///tmp/temporal/scheme/FacturaElectronica_V4.4.xsd
+Builder: 25 main and 25 inner classes
+Analyzer input: 25 main and 25 inner classes
+Analyzer output: 30 main and 16 inner classes
 Generating package: init
 Generating package: init
-Generating package: factura_electronica.especificacion.factura_electronica_v4_3
+Generating package: fact_v4_4.specification.factura_electronica_v4_4
 Warnings: 2
-warning: Resource not found file:///home/rafa/devel/factura2excel/factura_electronica/xmldsig-core-schema.xsd
+warning: Resource not found file:///tmp/xmldsig-core-schema.xsd
 warning: Reset absent type: Signature
 #+end_src
-

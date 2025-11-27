@@ -3,14 +3,13 @@ from dataclasses import fields as dc_fields
 from dataclasses import asdict as dc_asdict
 from decimal import Decimal
 import pandas as pd
-from fact_v4_3.specification.factura_electronica_v4_3 import FacturaElectronica
 from xml_import.xml_filelist import XmlFileList
 
 logger = logging.getLogger(__name__)
 
 class Xml2Xlsx:
     # common fields to extract and copy into a table dict
-    FACTURA_MAIN_FIELDS = ["clave", "codigo_actividad", "numero_consecutivo", "fecha_emision"]
+    FACTURA_MAIN_FIELDS = ["clave", "codigo_actividad_emisor", "numero_consecutivo", "fecha_emision"]
     FACTURA_EMISOR_FIELDS = ["nombre", "nombre_comercial", "correo_electronico"]
     FACTURA_EMISOR_TEL_FIELDS = ["codigo_pais", "num_telefono"]
     FACTURA_RECEPTOR_FIELDS = ["nombre", "correo_electronico"]
