@@ -3,8 +3,8 @@ from dataclasses import fields as dc_fields
 from dataclasses import asdict as dc_asdict
 from decimal import Decimal
 import pandas as pd
-from factura_electronica.especificacion.factura_electronica_v4_3 import FacturaElectronica
-from factura_electronica.parser.xml_factura_filelist import XmlFacturaFileList
+from fact_v4_3.specification.factura_electronica_v4_3 import FacturaElectronica
+from xml_import.xml_filelist import XmlFileList
 
 logger = logging.getLogger(__name__)
 
@@ -18,7 +18,7 @@ class Xml2Xlsx:
 
     def __init__(self, file_list):
         self.file_list = file_list
-        self.facturas = XmlFacturaFileList(self.file_list)
+        self.facturas = XmlFileList(self.file_list)
         # table structure to use in pandas to export excel
         # table structure like {"table1":rowlist, "table2":rowlist}
         self._facturas_datatable = dict()

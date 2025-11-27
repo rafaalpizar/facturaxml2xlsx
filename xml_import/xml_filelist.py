@@ -1,6 +1,6 @@
 import re
 from pathlib import Path
-from factura_electronica.especificacion.factura_electronica_v4_3 import FacturaElectronica
+from fact_v4_3.specification.factura_electronica_v4_3 import FacturaElectronica
 from xsdata.formats.dataclass.parsers import XmlParser
 import logging
 
@@ -8,7 +8,7 @@ logger = logging.getLogger(__name__)
 
 REMOVE_SIGNATURE_RE = re.compile(r'<(?:\w+:)?Signature.*Signature>', flags=re.S)
 
-class XmlFacturaFileList:
+class XmlFileList:
     """Process xml files into dataclasses"""
     def __init__(self, file_list):
         self._xml_parser = XmlParser()

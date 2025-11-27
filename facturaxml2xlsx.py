@@ -2,7 +2,7 @@
 
 import argparse
 import logging
-from factura_electronica.xml2xlsx import Xml2Xlsx
+from xml_import.xml2xlsx import Xml2Xlsx
 
 main_logger = logging.getLogger()
 main_logger.setLevel(logging.WARNING)
