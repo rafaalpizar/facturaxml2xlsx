@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FacturaElectronica xmlns="https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.3/facturaElectronica" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Clave>12345678900400004213900100003010016909876543212417</Clave>
+  <CodigoActividad>402335</CodigoActividad>
+  <NumeroConsecutivo>00000012345678012345</NumeroConsecutivo>
+  <FechaEmision>2025-06-01T13:50:47-08:00</FechaEmision>
+  <Emisor>
+    <Nombre>Emisor de Factur</Nombre>
+    <Identificacion>
+      <Tipo>01</Tipo>
+      <Numero>0001213400</Numero>
+    </Identificacion>
+    <NombreComercial>Nombre Comer</NombreComercial>
+    <Ubicacion>
+      <Provincia>7</Provincia>
+      <Canton>03</Canton>
+      <Distrito>03</Distrito>
+      <Barrio>11</Barrio>
+      <OtrasSenas>OTRAS SENAS 00-2344</OtrasSenas>
+    </Ubicacion>
+    <Telefono>
+      <CodigoPais>508</CodigoPais>
+      <NumTelefono>1234</NumTelefono>
+    </Telefono>
+    <CorreoElectronico>CorreoElectronicodelEmisorFact@net.co.cm</CorreoElectronico>
+  </Emisor>
+  <Receptor>
+    <Nombre>NOMBRE DEL RECEPTOR DE LA FACTU</Nombre>
+    <Identificacion>
+      <Tipo>02</Tipo>
+      <Numero>212334556</Numero>
+    </Identificacion>
+    <CorreoElectronico>correo12345@testm.com;correo21@gmail.com</CorreoElectronico>
+  </Receptor>
+  <CondicionVenta>01</CondicionVenta>
+  <MedioPago>01</MedioPago>
+  <DetalleServicio>
+    <LineaDetalle>
+      <NumeroLinea>1</NumeroLinea>
+      <Codigo>0022125663433</Codigo>
+      <Cantidad>1.0</Cantidad>
+      <UnidadMedida>Os</UnidadMedida>
+      <Detalle>DETALLE LINEA 1 DE COMPRA O SERVC</Detalle>
+      <PrecioUnitario>73647.34000</PrecioUnitario>
+      <MontoTotal>73647.34000</MontoTotal>
+      <Descuento>
+        <MontoDescuento>0.14000</MontoDescuento>
+        <NaturalezaDescuento>REDONDEO</NaturalezaDescuento>
+      </Descuento>
+      <SubTotal>27881.39000</SubTotal>
+      <Impuesto>
+        <Codigo>01</Codigo>
+        <CodigoTarifa>08</CodigoTarifa>
+        <Tarifa>13.0</Tarifa>
+        <Monto>3624.60000</Monto>
+      </Impuesto>
+      <ImpuestoNeto>3624.60000</ImpuestoNeto>
+      <MontoTotalLinea>31505.99000</MontoTotalLinea>
+    </LineaDetalle>
+    <LineaDetalle>
+      <NumeroLinea>2</NumeroLinea>
+      <Codigo>6911200009900</Codigo>
+      <Cantidad>301.0</Cantidad>
+      <UnidadMedida>Os</UnidadMedida>
+      <Detalle>DETALLE DE LINEA2</Detalle>
+      <PrecioUnitario>3.06000</PrecioUnitario>
+      <MontoTotal>921.06000</MontoTotal>
+      <SubTotal>921.06000</SubTotal>
+      <ImpuestoNeto>0</ImpuestoNeto>
+      <MontoTotalLinea>921.06000</MontoTotalLinea>
+    </LineaDetalle>
+  </DetalleServicio>
+  <OtrosCargos>
+    <TipoDocumento>03</TipoDocumento>
+    <Detalle>Tributo Bomberos</Detalle>
+    <Porcentaje>0</Porcentaje>
+    <MontoCargo>487.95000</MontoCargo>
+  </OtrosCargos>
+  <ResumenFactura>
+    <CodigoTipoMoneda>
+      <CodigoMoneda>CRC</CodigoMoneda>
+      <TipoCambio>1.0</TipoCambio>
+    </CodigoTipoMoneda>
+    <TotalServGravados>27881.53000</TotalServGravados>
+    <TotalServExentos>921.06000</TotalServExentos>
+    <TotalServExonerado>0</TotalServExonerado>
+    <TotalMercanciasGravadas>0</TotalMercanciasGravadas>
+    <TotalMercanciasExentas>0</TotalMercanciasExentas>
+    <TotalMercExonerada>0</TotalMercExonerada>
+    <TotalGravado>27881.53000</TotalGravado>
+    <TotalExento>921.06000</TotalExento>
+    <TotalExonerado>0</TotalExonerado>
+    <TotalVenta>28802.59000</TotalVenta>
+    <TotalDescuentos>0.14000</TotalDescuentos>
+    <TotalVentaNeta>28802.45000</TotalVentaNeta>
+    <TotalImpuesto>3624.60000</TotalImpuesto>
+    <TotalIVADevuelto>0</TotalIVADevuelto>
+    <TotalOtrosCargos>487.95000</TotalOtrosCargos>
+    <TotalComprobante>32915.00000</TotalComprobante>
+  </ResumenFactura>
+  <Otros>
+    <OtroTexto>1^Otro texto de detalle con info relevante 0123</OtroTexto>
+    <OtroTexto>2^IDs ABC^NASE 4333443</OtroTexto>
+    <OtroContenido>
+      <ContactoDesarrollador xmlns="https://www.dominioe.com">
+        <Nombre>Equipo Nuevo para la Factura Electroni</Nombre>
+        <Correo>nuevaoperacionfacturaelectron@dom.co.co</Correo>
+        <Telefono>+508 700-123-5553</Telefono>
+      </ContactoDesarrollador>
+    </OtroContenido>
+  </Otros>
+  <ds:Signature Id="id-b950d386377a" xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+    <ds:SignedInfo xmlns="https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.3/facturaElectronica" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+      <ds:CanonicalizationMethod Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315#WithComments"/>
+      <ds:SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"/>
+      <ds:Reference Id="r-id-1" URI="">
+        <ds:Transforms>
+          <ds:Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature"/>
+        </ds:Transforms>
+        <ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"/>
+        <ds:DigestValue>YHcVAGYilnCYvwQF11mHipBdxjY2u2Qj2/s/cl/r2D8=</ds:DigestValue>
+      </ds:Reference>
+      <ds:Reference Type="http://uri.etsi.org/01903#SignedProperties" URI="#xades-id-b950d386377a">
+        <ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"/>
+        <ds:DigestValue>T4qbEZ6Q85iuurhJJFPlTaYv4FbNEccS86rmcYDLmj8=</ds:DigestValue>
+      </ds:Reference>
+    </ds:SignedInfo>
+    <ds:SignatureValue>caWWqP+DDyQAQxEL3HYg9230Wr5TEZp+b2VSE4hxBLK/WIGG8b5XJatRAmtDbHnah8cvqA5x0uYVB95oQ3odWttzytQzEwNYdWyOdtCFz/GUKE+qaIe8mepx01A+/OSlkslkjflkjslkfjsdlkjflkajglkajkfljalkjsdlkfja7a7jalksdf7/sjflks7kDGTXSBw0Rgp7zUv59khXRjLLngVaj4Pt9Q9GzWJbeSKagV7MlY8QHHxyd8cl8H7bp6d32OlxW0/d2vzLLtvEDCupEk/66q7SvNSUc4Y8FgzkeMCfoe9P7WwS84e/IwavZ0TM7ypYIi8iAdIuFkGh0w==</ds:SignatureValue>
+    <ds:KeyInfo>
+      <ds:X509Data>
+        <ds:X509Certificate>MIIFKTCCAxGgAwIBAgIGAYti7wonMA0GCSqGSIb3DQEBCwUAMFoxCzAJBgNVBAYT
+AkNSMR8wHQYDVQQKDBZNSU5JU1RFUklPIERFIEhBQ0lFTkRBMQwwCgYDVQQLDANE
+sdfklaisjdlkfjlsjflkajslkfjalkjfdlkajdlkfjlwHhcNMjMxMDI0MTgyNTE0
+WhcNMjcxMDIzMTgyNTE0WjCBgzEZMBcGA1UEBRMQQ1BKLTQtMDAwLTA0MjEzOTEL
+MAkGA1UEBhMCQ1IxGTAXBgNVBAoMEFBFUlNPlsjdfljslijfs0ExDDAKBgNVBAsM
+A0NQSjEwMC4GA1UEAwwnSU5TVElUVVRPIENPU1RBUlJJQ0VOU0UgREUgRUxFQ1RS
+SUNJREFEMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAgFUiRz9HNVZa
+8//ybwtD5ShfvyQN2uOSA24m/uy3QijUmA5VfiB3MkMzqkIHJ+lbK5KS938g/gBo
+XXnCD5zm9LQpd5NGS0I0RRgrtNbBnHQISey4l7oiZeKCxychaqRo9g5NUV/j+dHB
+rYW7A6w+aqX94LsaShdomOoJNPjLMVZZoSO1fRFCumr/izGsz9nCk8rRj8Hg5U+B
+IPtupnbbcyCaSjlynZKYN6O7x+TmpmUvj9cXdf3E4kMy7iwi+9CndSKO1HbYykBE
+63fz137gVkjsdhfashlkfjlksjflksdjflks+iAVRim/b1pQSsIDntNs/YWJwATy
+iLXVtQuzowIDAQABo4HKMIHHMB8GA1UdIwQYMBaAFDttV/XWfOmeEAIgQeO9GszP
+s06VMB0GA1UdDgQWBBTE9wrfSA2MNeg5udrRKbV3Hve3nTALBgNVHQ8EBAMCBsAw
+EwYDVR0lBAwwCgYIKwYBBQUHAwQwYwYIKwYBBQUHAQEEVzBVMFMGCCsGAQUFBzAC
+hkdodHRwczovL3BraS5jb21wcm9iYW50ZXNlbGVjdHJvbmljb3MuZ28uY3IvcHJv
+ZC9pbnRlcm1lZGlhdGUtcGotcGVtLmNydDANBgkqhkiG9w0BAQsFAAOCAgEAmrLd
+LdtMyKQiI660Xveg/v6AA7punbtGHGPZ2mtr9VkCe8EZ2cx/8MaJSLfdkvXfnXLQ
+bt3S6ssC8YsntxRVZET3jie0ED7JkprsjdlfjalksjfkdljslfF4eB/ASXq+xB+5
+BckWl84XDvgD+83MSO7auiYJ6RHt2yCMinX1NtqNBabIGVVwyGCWu9mcin5g78jV
+XhUhLqjCQHDH5cGdLPju2XFl5GPMOCiFMY+GHiH+9yEf90ftS6rH53ke7GPiCjiB
+9e300Ls68/a7HEqXzsxQ+FCA04ErL7xHfXicG09WbQfXQjRqHJZOr+n4EpMJ8Dhi
+z96be1CC18vOvp/md4WmwO9q1bdF58AxMAQv6sN3zsHU9Csq2+7hW+G10TlzdCfh
+VWYFrddYH6R5wUY51mtUhvOIKcYMz53MsRSI7bpF0f+Q9Bl741Gp8xIOGcMZvx8l
+UScOjRPzBspObIFAgGO2htoLdu01tWbYppeMKJPeuDbQ/W6jmXnDvZgkTAy9eCCy
+d/i3RcAnKYz+zP3ahslfsdjflksjflksKOmFcuIesBZCZLxHYiYNjQcK8nKXHpWl
+342rvWAbA2x62DUDjrlxH2qhekRn+ObMhGT0Dm+gFri1CYoHF+ASqeL5nk9iqAgZ
+1Vhlj6l6lD+4AYuqbvERVdtZpO7kkMGsztXLg2Q=</ds:X509Certificate>
+      </ds:X509Data>
+    </ds:KeyInfo>
+    <ds:Object>
+      <xades:QualifyingProperties Target="#id-b950d386377a" xmlns:xades="http://uri.etsi.org/01903/v1.3.2#">
+        <xades:SignedProperties xmlns="https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.3/facturaElectronica" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" xmlns:xades="http://uri.etsi.org/01903/v1.3.2#" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" Id="xades-id-b950d386377a">
+          <xades:SignedSignatureProperties>
+            <xades:SigningTime>2025-08-26T21:44:47Z</xades:SigningTime>
+            <xades:SigningCertificate>
+              <xades:Cert>
+                <xades:CertDigest>
+                  <ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"/>
+                  <ds:DigestValue>EK5wouZeUupq++8oi+9b9EKgngwvdOVSxQXwy9d8gJA=</ds:DigestValue>
+                </xades:CertDigest>
+                <xades:IssuerSerial>
+                  <ds:X509IssuerName>C = CR, O = MINISTERIO DE HACIENDA, OU = DGT, CN = CA PERSONA JURIDICA</ds:X509IssuerName>
+                  <ds:X509SerialNumber>1698171914791</ds:X509SerialNumber>
+                </xades:IssuerSerial>
+              </xades:Cert>
+            </xades:SigningCertificate>
+            <xades:SignaturePolicyIdentifier>
+              <xades:SignaturePolicyImplied/>
+            </xades:SignaturePolicyIdentifier>
+          </xades:SignedSignatureProperties>
+        </xades:SignedProperties>
+      </xades:QualifyingProperties>
+    </ds:Object>
+  </ds:Signature>
+</FacturaElectronica>
