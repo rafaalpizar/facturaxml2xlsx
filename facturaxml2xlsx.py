@@ -42,7 +42,7 @@ def main():
     main_logger.info("Process tables")
     xml_factura.table_process()
     main_logger.info("Export to Excel file")
-    xml_factura.to_excel(cli.output)
+    xml_factura.export_full_xlsx(cli.output)
     main_logger.info("Process end")
 
     
