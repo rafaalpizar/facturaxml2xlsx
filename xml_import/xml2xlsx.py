@@ -207,6 +207,24 @@ class Xml2Xlsx:
     # to_excel is now replaced by export_full_xlsx for full structure and formulas
     def export_full_xlsx(self, xlsx_output_filename):
         """Generate an XLSX file matching all sheets and formulas of target.xlsx, with dynamic data for 3.DatosXML4.4."""
+
+        # Map actual invoice data to rows
+        def to_excel_safe(val):
+            # Convert values that are not Excel-compatible to string or None
+            if val is None:
+                return None
+            try:
+                # Try native types first
+                if isinstance(val, (int, float, str, bool)):
+                    return val
+                # Handle XmlDateTime and similar
+                if hasattr(val, 'to_datetime'):
+                    return str(val.to_datetime())
+                # Fallback to string
+                return str(val)
+            except Exception:
+                return str(val)
+
         wb = openpyxl.Workbook()
         # Remove default sheet
         wb.remove(wb.active)
@@ -227,6 +245,77 @@ class Xml2Xlsx:
         ws2.append(['indicar nota', 'Gravada', 0.13, 0.13, 4402854, '=E4/$E$10', None, 0.13, '=ROUND(SUMIF($D$4:$D$9,H4,$F$4:$F$9),4)'])
         ws2.append(['indicar nota', 'Gravada', 0.1, 0.1, 0, '=E5/$E$10', None, 0.1, '=ROUND(SUMIF($D$4:$D$9,H5,$F$4:$F$9),4)'])
 
+        # ...existing code for other sheets...
+
+        # === Apply styles to all sheets and all cells ===
+        from openpyxl.styles import Font, Alignment, Border, Side, PatternFill
+        # Define style templates
+        style_map = {
+            'header': {
+                'font': Font(name='Arial', size=14, bold=True),
+                'fill': PatternFill(fill_type='solid', fgColor='FFFFFF'),
+                'alignment': Alignment(horizontal='center'),
+                'border': Border(left=Side(style='thin', color='000000'), right=Side(style='thin', color='000000'), top=Side(style='thin', color='000000'), bottom=Side(style='thin', color='000000')),
+            },
+            'normal': {
+                'font': Font(name='Arial', size=14, bold=False),
+                'fill': PatternFill(fill_type=None),
+                'alignment': Alignment(horizontal=None),
+                'border': Border(left=Side(style='thin', color='000000'), right=Side(style='thin', color='000000'), top=Side(style='thin', color='000000'), bottom=Side(style='thin', color='000000')),
+            },
+            'small': {
+                'font': Font(name='Arial', size=11, bold=False),
+                'fill': PatternFill(fill_type=None),
+                'alignment': Alignment(horizontal=None),
+                'border': Border(left=Side(style='thin', color='000000'), right=Side(style='thin', color='000000'), top=Side(style='thin', color='000000'), bottom=Side(style='thin', color='000000')),
+            },
+            'table_header': {
+                'font': Font(name='Arial', size=10, bold=True),
+                'fill': PatternFill(fill_type='solid', fgColor='FFFFFF'),
+                'alignment': Alignment(horizontal=None),
+                'border': Border(left=Side(style='thin', color='000000'), right=Side(style='thin', color='000000'), top=Side(style='thin', color='000000'), bottom=Side(style='thin', color='000000')),
+            },
+        }
+
+        # Helper to get style type by cell position and sheet
+        def get_style(sheet, row, col):
+            # 1.Contribuyente
+            if sheet == '1.Contribuyente':
+                if row == 1:
+                    return 'header' if col == 1 else 'small'
+                if row in (2, 3):
+                    return 'header' if col == 1 else 'normal'
+                if row in (4, 5):
+                    return 'small'
+            # 2.Proprocionalidad
+            if sheet == '2.Proprocionalidad':
+                if row == 1:
+                    return 'header' if col == 1 else 'small'
+                if row == 3:
+                    return 'table_header'
+                return 'small'
+            # Default for other sheets
+            return 'small'
+
+        # Apply styles to all cells in all sheets
+        for ws in wb.worksheets:
+            for row in ws.iter_rows():
+                for cell in row:
+                    style_type = get_style(ws.title, cell.row, cell.column)
+                    style = style_map.get(style_type, style_map['small'])
+                    cell.font = style['font']
+                    cell.fill = style['fill']
+                    cell.alignment = style['alignment']
+                    cell.border = style['border']
+
+        # 2. 2.Proprocionalidad
+        ws2 = wb.create_sheet('2.Proprocionalidad')
+        ws2.append(['Ingrese sus datos de proporcionalidad'] + [None]*8)
+        ws2.append([None]*9)
+        ws2.append(['Descripción', 'Tipo de Venta', 'IVA repercutido', 'Derecho a Crédito', 'Monto Venta', 'Participación', None, 'IVA derecho a crédito', 'Porcentaje derecho a crédito'])
+        ws2.append(['indicar nota', 'Gravada', 0.13, 0.13, 4402854, '=E4/$E$10', None, 0.13, '=ROUND(SUMIF($D$4:$D$9,H4,$F$4:$F$9),4)'])
+        ws2.append(['indicar nota', 'Gravada', 0.1, 0.1, 0, '=E5/$E$10', None, 0.1, '=ROUND(SUMIF($D$4:$D$9,H5,$F$4:$F$9),4)'])
+
         # 3. 3.DatosXML4.4 (dynamic, mapped from invoice data)
         ws3 = wb.create_sheet('3.DatosXML4.4')
         ws3.append(['Importe sus archivos XML de compas y ventas'] + [None]*65)
@@ -235,22 +324,6 @@ class Xml2Xlsx:
             'ns1:Nombre', 'ns1:FechaEmision', 'ns1:Clave', 'ns1:CodigoActividad', 'ns1:NumeroConsecutivo', 'ns1:Numero', 'ns1:NombreComercial', 'ns1:Nombre2', 'ns1:Tipo3', 'ns1:Numero4', 'ns1:CondicionVenta', 'ns1:PlazoCredito', 'ns1:MedioPago', 'ns1:NumeroLinea', 'ns1:Cantidad', 'ns1:UnidadMedida', 'ns1:UnidadMedidaComercial', 'ns1:Detalle', 'ns1:PrecioUnitario', 'ns1:MontoTotal', 'ns1:Codigo10', 'ns1:CodigoTarifa', 'ImpuestoTarifa', 'ImpuestoMonto', 'ns1:ImpuestoNeto', 'ns1:MontoTotalLinea', 'ns1:CodigoMoneda', 'ns1:TipoCambio', 'ns1:TotalServGravados', 'ns1:TotalServExentos', 'ns1:TotalServExonerado', 'ns1:TotalMercanciasGravadas', 'ns1:TotalMercanciasExentas', 'ns1:TotalMercExonerada', 'ns1:TotalGravado', 'ns1:TotalExento', 'ns1:TotalExonerado', 'ns1:TotalVenta', 'ns1:TotalDescuentos', 'ns1:TotalVentaNeta', 'ns1:TotalImpuesto', 'ns1:TotalIVADevuelto', 'ns1:TotalOtrosCargos', 'ns1:TotalComprobante', 'ns1:OtroTexto', 'Fecha', 'ValidacionContribuyente', 'ValidacionAno', 'ValidacionMes', 'TipoMovimiento', 'CaseIVA', 'Tipo Impuesto', 'Clasificacion', 'Filtro', 'BaseImponible', 'IVA', 'IVAEfectivo', 'MontoIVA', 'P13%', 'P10%', 'P4%', 'P2%', 'P1%', 'IVADeducible'
         ]
         ws3.append(datos_headers)
-        # Map actual invoice data to rows
-        def to_excel_safe(val):
-            # Convert values that are not Excel-compatible to string or None
-            if val is None:
-                return None
-            try:
-                # Try native types first
-                if isinstance(val, (int, float, str, bool)):
-                    return val
-                # Handle XmlDateTime and similar
-                if hasattr(val, 'to_datetime'):
-                    return str(val.to_datetime())
-                # Fallback to string
-                return str(val)
-            except Exception:
-                return str(val)
 
         for factura in self.facturas.parsed_data:
             row = [
