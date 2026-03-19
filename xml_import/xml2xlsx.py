@@ -205,51 +205,153 @@ class Xml2Xlsx:
                         self._facturas_datatable[k1][l2][k3] = float(self._facturas_datatable[k1][l2][k3])
     
     # to_excel is now replaced by export_full_xlsx for full structure and formulas
-    def export_full_xlsx(self, xlsx_output_filename):
-        """Generate an XLSX file matching all sheets and formulas of target.xlsx, with dynamic data for 3.DatosXML4.4."""
+    def _to_excel_safe(self, val):
+        """Convert values that are not Excel-compatible to string or None"""
+        if val is None:
+            return None
+        try:
+            if isinstance(val, (int, float, str, bool)):
+                return val
+            if hasattr(val, 'to_datetime'):
+                return str(val.to_datetime())
+            return str(val)
+        except Exception:
+            return str(val)
 
-        # Map actual invoice data to rows
-        def to_excel_safe(val):
-            # Convert values that are not Excel-compatible to string or None
-            if val is None:
-                return None
-            try:
-                # Try native types first
-                if isinstance(val, (int, float, str, bool)):
-                    return val
-                # Handle XmlDateTime and similar
-                if hasattr(val, 'to_datetime'):
-                    return str(val.to_datetime())
-                # Fallback to string
-                return str(val)
-            except Exception:
-                return str(val)
+    def _create_sheet_contribuyente(self, wb):
+        ws = wb.create_sheet('1.Contribuyente')
+        ws.append(['Datos Generales del Contribuyente', None])
+        ws.append(['Nombre', ''])
+        ws.append(['Cédula', ''])
+        ws.append([None, None])
+        ws.append([None, None])
+        return ws
 
-        wb = openpyxl.Workbook()
-        # Remove default sheet
-        wb.remove(wb.active)
+    def _create_sheet_proprocionalidad(self, wb):
+        ws = wb.create_sheet('2.Proprocionalidad')
+        ws.append(['Ingrese sus datos de proporcionalidad'] + [None]*8)
+        ws.append([None]*9)
+        ws.append(['Descripción', 'Tipo de Venta', 'IVA repercutido', 'Derecho a Crédito', 'Monto Venta', 'Participación', None, 'IVA derecho a crédito', 'Porcentaje derecho a crédito'])
+        ws.append(['indicar nota', 'Gravada', 0.13, 0.13, 4402854, '=E4/$E$10', None, 0.13, '=ROUND(SUMIF($D$4:$D$9,H4,$F$4:$F$9),4)'])
+        ws.append(['indicar nota', 'Gravada', 0.1, 0.1, 0, '=E5/$E$10', None, 0.1, '=ROUND(SUMIF($D$4:$D$9,H5,$F$4:$F$9),4)'])
+        return ws
 
-        # 1. 1.Contribuyente
-        ws1 = wb.create_sheet('1.Contribuyente')
-        ws1.append(['Datos Generales del Contribuyente', None])
-        ws1.append(['Nombre', ''])
-        ws1.append(['Cédula', ''])
-        ws1.append([None, None])
-        ws1.append([None, None])
+    def _create_sheet_datosxml44(self, wb):
+        ws = wb.create_sheet('3.DatosXML4.4')
+        ws.append(['Importe sus archivos XML de compas y ventas'] + [None]*65)
+        ws.append([None]*66)
+        datos_headers = [
+            'ns1:Nombre', 'ns1:FechaEmision', 'ns1:Clave', 'ns1:CodigoActividad', 'ns1:NumeroConsecutivo', 'ns1:Numero', 'ns1:NombreComercial', 'ns1:Nombre2', 'ns1:Tipo3', 'ns1:Numero4', 'ns1:CondicionVenta', 'ns1:PlazoCredito', 'ns1:MedioPago', 'ns1:NumeroLinea', 'ns1:Cantidad', 'ns1:UnidadMedida', 'ns1:UnidadMedidaComercial', 'ns1:Detalle', 'ns1:PrecioUnitario', 'ns1:MontoTotal', 'ns1:Codigo10', 'ns1:CodigoTarifa', 'ImpuestoTarifa', 'ImpuestoMonto', 'ns1:ImpuestoNeto', 'ns1:MontoTotalLinea', 'ns1:CodigoMoneda', 'ns1:TipoCambio', 'ns1:TotalServGravados', 'ns1:TotalServExentos', 'ns1:TotalServExonerado', 'ns1:TotalMercanciasGravadas', 'ns1:TotalMercanciasExentas', 'ns1:TotalMercExonerada', 'ns1:TotalGravado', 'ns1:TotalExento', 'ns1:TotalExonerado', 'ns1:TotalVenta', 'ns1:TotalDescuentos', 'ns1:TotalVentaNeta', 'ns1:TotalImpuesto', 'ns1:TotalIVADevuelto', 'ns1:TotalOtrosCargos', 'ns1:TotalComprobante', 'ns1:OtroTexto', 'Fecha', 'ValidacionContribuyente', 'ValidacionAno', 'ValidacionMes', 'TipoMovimiento', 'CaseIVA', 'Tipo Impuesto', 'Clasificacion', 'Filtro', 'BaseImponible', 'IVA', 'IVAEfectivo', 'MontoIVA', 'P13%', 'P10%', 'P4%', 'P2%', 'P1%', 'IVADeducible'
+        ]
+        ws.append(datos_headers)
+        for factura in self.facturas.parsed_data:
+            row = [
+                self._to_excel_safe(getattr(factura, 'emisor', None) and getattr(factura.emisor, 'nombre', None)),
+                self._to_excel_safe(getattr(factura, 'fecha_emision', None)),
+                self._to_excel_safe(getattr(factura, 'clave', None)),
+                self._to_excel_safe(getattr(factura, 'codigo_actividad_emisor', None)),
+                self._to_excel_safe(getattr(factura, 'numero_consecutivo', None)),
+                self._to_excel_safe(getattr(factura, 'receptor', None) and getattr(factura.receptor, 'identificacion', None) and getattr(factura.receptor.identificacion, 'numero', None)),
+                self._to_excel_safe(getattr(factura, 'emisor', None) and getattr(factura.emisor, 'nombre_comercial', None)),
+                self._to_excel_safe(getattr(factura, 'receptor', None) and getattr(factura.receptor, 'nombre', None)),
+                None,  # Tipo3
+                None,  # Numero4
+                self._to_excel_safe(getattr(factura, 'condicion_venta', None)),
+                self._to_excel_safe(getattr(factura, 'plazo_credito', None)),
+                self._to_excel_safe(getattr(factura, 'medio_pago', None)),
+                None,  # NumeroLinea
+                None,  # Cantidad
+                None,  # UnidadMedida
+                None,  # UnidadMedidaComercial
+                None,  # Detalle
+                None,  # PrecioUnitario
+                None,  # MontoTotal
+                None,  # Codigo10
+                None,  # CodigoTarifa
+                None,  # ImpuestoTarifa
+                None,  # ImpuestoMonto
+                None,  # ImpuestoNeto
+                None,  # MontoTotalLinea
+                self._to_excel_safe(getattr(factura, 'codigo_moneda', None)),
+                self._to_excel_safe(getattr(factura, 'tipo_cambio', None)),
+                self._to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_serv_gravados', None)),
+                self._to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_serv_exentos', None)),
+                self._to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_serv_exonerado', None)),
+                self._to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_mercancias_gravadas', None)),
+                self._to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_mercancias_exentas', None)),
+                self._to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_merc_exonerada', None)),
+                self._to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_gravado', None)),
+                self._to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_exento', None)),
+                self._to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_exonerado', None)),
+                self._to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_venta', None)),
+                self._to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_descuentos', None)),
+                self._to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_venta_neta', None)),
+                self._to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_impuesto', None)),
+                self._to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_iva_devuelto', None)),
+                self._to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_otros_cargos', None)),
+                self._to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_comprobante', None)),
+                None,  # OtroTexto
+                None,  # Fecha
+                None,  # ValidacionContribuyente
+                None,  # ValidacionAno
+                None,  # ValidacionMes
+                None,  # TipoMovimiento
+                None,  # CaseIVA
+                None,  # Tipo Impuesto
+                None,  # Clasificacion
+                None,  # Filtro
+                None,  # BaseImponible
+                None,  # IVA
+                None,  # IVAEfectivo
+                None,  # MontoIVA
+                None,  # P13%
+                None,  # P10%
+                None,  # P4%
+                None,  # P2%
+                None,  # P1%
+                None,  # IVADeducible
+            ]
+            ws.append(row)
+        return ws
 
-        # 2. 2.Proprocionalidad
-        ws2 = wb.create_sheet('2.Proprocionalidad')
-        ws2.append(['Ingrese sus datos de proporcionalidad'] + [None]*8)
-        ws2.append([None]*9)
-        ws2.append(['Descripción', 'Tipo de Venta', 'IVA repercutido', 'Derecho a Crédito', 'Monto Venta', 'Participación', None, 'IVA derecho a crédito', 'Porcentaje derecho a crédito'])
-        ws2.append(['indicar nota', 'Gravada', 0.13, 0.13, 4402854, '=E4/$E$10', None, 0.13, '=ROUND(SUMIF($D$4:$D$9,H4,$F$4:$F$9),4)'])
-        ws2.append(['indicar nota', 'Gravada', 0.1, 0.1, 0, '=E5/$E$10', None, 0.1, '=ROUND(SUMIF($D$4:$D$9,H5,$F$4:$F$9),4)'])
+    def _create_sheet_validaciones(self, wb):
+        ws = wb.create_sheet('4.Validaciones')
+        ws.append(['Confirme que todo este correcto con los datos XML antes de seguir', None])
+        ws.append([None, None])
+        ws.append(['Tipo de Validación', 'Resultado'])
+        ws.append(['Validación del Contribuyente', '=IF(AND(Tabla1[[#All],[ValidacionContribuyente]]),"Todo correcto, el contribuyente es comprador o vendedor","Existen Errores. Revisar")'])
+        ws.append(['Validación Ano', '=IF(AND(Tabla1[[#All],[ValidacionAno]]),"Todo correcto","Existen Errores. Revisar")'])
+        return ws
 
-        # ...existing code for other sheets...
+    def _create_sheet_clasificacion(self, wb):
+        ws = wb.create_sheet('5.Clasificacion')
+        ws.append(['Clasifique los artículos presentes en los XML', None, None, None, None, None, None, None])
+        ws.append(['Dar click derecho y actualizar sobre la columna de abajo', None, None, None, None, None, None, None])
+        ws.append([None]*8)
+        ws.append(['Vendedor', 'Mín. de IVA', 'Máx. de IVA', 'Impuesto', 'Clasificación', None, 'Información para ventas exentas y no sujetas', None])
+        ws.append(['TeleCable S.A.', None, None, None, None, None, 'Exento', 'Bienes o servicios especificos que por el momento no tienen impuesto.'])
+        return ws
 
-        # === Apply styles to all sheets and all cells ===
+    def _create_sheet_liquidacioniva(self, wb):
+        ws = wb.create_sheet('6.LiquidacionIVA')
+        ws.append(['Liquidación del IVA', None, None, None])
+        ws.append([None]*4)
+        ws.append(['Clase IVA', 'Monto', None, None])
+        ws.append(['Repercutido', "=SUMIF(Tabla1[CaseIVA],'6.LiquidacionIVA'!A4,Tabla1[MontoIVA])", None, None])
+        ws.append(['Soportado', "=SUMIF(Tabla1[CaseIVA],'6.LiquidacionIVA'!A5,Tabla1[MontoIVA])", None, None])
+        return ws
+
+    def _create_sheet_d104_2(self, wb):
+        ws = wb.create_sheet('D-104-2')
+        ws.append(['Información para llenado del formulario D 104-2', None, None, None, None, None, None, None, None, None])
+        ws.append([None]*10)
+        ws.append(['Redond. (decim.)', 0, None, None, None, None, None, None, None, None])
+        ws.append([None]*10)
+        ws.append(['Ventas Totales', None, None, None, None, None, None, None, None, None])
+        return ws
+
+    def _apply_styles(self, wb):
         from openpyxl.styles import Font, Alignment, Border, Side, PatternFill
-        # Define style templates
         style_map = {
             'header': {
                 'font': Font(name='Arial', size=14, bold=True),
@@ -276,10 +378,7 @@ class Xml2Xlsx:
                 'border': Border(left=Side(style='thin', color='000000'), right=Side(style='thin', color='000000'), top=Side(style='thin', color='000000'), bottom=Side(style='thin', color='000000')),
             },
         }
-
-        # Helper to get style type by cell position and sheet
         def get_style(sheet, row, col):
-            # 1.Contribuyente
             if sheet == '1.Contribuyente':
                 if row == 1:
                     return 'header' if col == 1 else 'small'
@@ -287,17 +386,13 @@ class Xml2Xlsx:
                     return 'header' if col == 1 else 'normal'
                 if row in (4, 5):
                     return 'small'
-            # 2.Proprocionalidad
             if sheet == '2.Proprocionalidad':
                 if row == 1:
                     return 'header' if col == 1 else 'small'
                 if row == 3:
                     return 'table_header'
                 return 'small'
-            # Default for other sheets
             return 'small'
-
-        # Apply styles to all cells in all sheets
         for ws in wb.worksheets:
             for row in ws.iter_rows():
                 for cell in row:
@@ -308,122 +403,16 @@ class Xml2Xlsx:
                     cell.alignment = style['alignment']
                     cell.border = style['border']
 
-        # 2. 2.Proprocionalidad
-        ws2 = wb.create_sheet('2.Proprocionalidad')
-        ws2.append(['Ingrese sus datos de proporcionalidad'] + [None]*8)
-        ws2.append([None]*9)
-        ws2.append(['Descripción', 'Tipo de Venta', 'IVA repercutido', 'Derecho a Crédito', 'Monto Venta', 'Participación', None, 'IVA derecho a crédito', 'Porcentaje derecho a crédito'])
-        ws2.append(['indicar nota', 'Gravada', 0.13, 0.13, 4402854, '=E4/$E$10', None, 0.13, '=ROUND(SUMIF($D$4:$D$9,H4,$F$4:$F$9),4)'])
-        ws2.append(['indicar nota', 'Gravada', 0.1, 0.1, 0, '=E5/$E$10', None, 0.1, '=ROUND(SUMIF($D$4:$D$9,H5,$F$4:$F$9),4)'])
-
-        # 3. 3.DatosXML4.4 (dynamic, mapped from invoice data)
-        ws3 = wb.create_sheet('3.DatosXML4.4')
-        ws3.append(['Importe sus archivos XML de compas y ventas'] + [None]*65)
-        ws3.append([None]*66)
-        datos_headers = [
-            'ns1:Nombre', 'ns1:FechaEmision', 'ns1:Clave', 'ns1:CodigoActividad', 'ns1:NumeroConsecutivo', 'ns1:Numero', 'ns1:NombreComercial', 'ns1:Nombre2', 'ns1:Tipo3', 'ns1:Numero4', 'ns1:CondicionVenta', 'ns1:PlazoCredito', 'ns1:MedioPago', 'ns1:NumeroLinea', 'ns1:Cantidad', 'ns1:UnidadMedida', 'ns1:UnidadMedidaComercial', 'ns1:Detalle', 'ns1:PrecioUnitario', 'ns1:MontoTotal', 'ns1:Codigo10', 'ns1:CodigoTarifa', 'ImpuestoTarifa', 'ImpuestoMonto', 'ns1:ImpuestoNeto', 'ns1:MontoTotalLinea', 'ns1:CodigoMoneda', 'ns1:TipoCambio', 'ns1:TotalServGravados', 'ns1:TotalServExentos', 'ns1:TotalServExonerado', 'ns1:TotalMercanciasGravadas', 'ns1:TotalMercanciasExentas', 'ns1:TotalMercExonerada', 'ns1:TotalGravado', 'ns1:TotalExento', 'ns1:TotalExonerado', 'ns1:TotalVenta', 'ns1:TotalDescuentos', 'ns1:TotalVentaNeta', 'ns1:TotalImpuesto', 'ns1:TotalIVADevuelto', 'ns1:TotalOtrosCargos', 'ns1:TotalComprobante', 'ns1:OtroTexto', 'Fecha', 'ValidacionContribuyente', 'ValidacionAno', 'ValidacionMes', 'TipoMovimiento', 'CaseIVA', 'Tipo Impuesto', 'Clasificacion', 'Filtro', 'BaseImponible', 'IVA', 'IVAEfectivo', 'MontoIVA', 'P13%', 'P10%', 'P4%', 'P2%', 'P1%', 'IVADeducible'
-        ]
-        ws3.append(datos_headers)
-
-        for factura in self.facturas.parsed_data:
-            row = [
-                to_excel_safe(getattr(factura, 'emisor', None) and getattr(factura.emisor, 'nombre', None)),
-                to_excel_safe(getattr(factura, 'fecha_emision', None)),
-                to_excel_safe(getattr(factura, 'clave', None)),
-                to_excel_safe(getattr(factura, 'codigo_actividad_emisor', None)),
-                to_excel_safe(getattr(factura, 'numero_consecutivo', None)),
-                to_excel_safe(getattr(factura, 'receptor', None) and getattr(factura.receptor, 'identificacion', None) and getattr(factura.receptor.identificacion, 'numero', None)),
-                to_excel_safe(getattr(factura, 'emisor', None) and getattr(factura.emisor, 'nombre_comercial', None)),
-                to_excel_safe(getattr(factura, 'receptor', None) and getattr(factura.receptor, 'nombre', None)),
-                None,  # Tipo3
-                None,  # Numero4
-                to_excel_safe(getattr(factura, 'condicion_venta', None)),
-                to_excel_safe(getattr(factura, 'plazo_credito', None)),
-                to_excel_safe(getattr(factura, 'medio_pago', None)),
-                None,  # NumeroLinea
-                None,  # Cantidad
-                None,  # UnidadMedida
-                None,  # UnidadMedidaComercial
-                None,  # Detalle
-                None,  # PrecioUnitario
-                None,  # MontoTotal
-                None,  # Codigo10
-                None,  # CodigoTarifa
-                None,  # ImpuestoTarifa
-                None,  # ImpuestoMonto
-                None,  # ImpuestoNeto
-                None,  # MontoTotalLinea
-                to_excel_safe(getattr(factura, 'codigo_moneda', None)),
-                to_excel_safe(getattr(factura, 'tipo_cambio', None)),
-                to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_serv_gravados', None)),
-                to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_serv_exentos', None)),
-                to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_serv_exonerado', None)),
-                to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_mercancias_gravadas', None)),
-                to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_mercancias_exentas', None)),
-                to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_merc_exonerada', None)),
-                to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_gravado', None)),
-                to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_exento', None)),
-                to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_exonerado', None)),
-                to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_venta', None)),
-                to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_descuentos', None)),
-                to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_venta_neta', None)),
-                to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_impuesto', None)),
-                to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_iva_devuelto', None)),
-                to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_otros_cargos', None)),
-                to_excel_safe(getattr(factura, 'resumen_factura', None) and getattr(factura.resumen_factura, 'total_comprobante', None)),
-                None,  # OtroTexto
-                None,  # Fecha
-                None,  # ValidacionContribuyente
-                None,  # ValidacionAno
-                None,  # ValidacionMes
-                None,  # TipoMovimiento
-                None,  # CaseIVA
-                None,  # Tipo Impuesto
-                None,  # Clasificacion
-                None,  # Filtro
-                None,  # BaseImponible
-                None,  # IVA
-                None,  # IVAEfectivo
-                None,  # MontoIVA
-                None,  # P13%
-                None,  # P10%
-                None,  # P4%
-                None,  # P2%
-                None,  # P1%
-                None,  # IVADeducible
-            ]
-            ws3.append(row)
-
-        # 4. 4.Validaciones
-        ws4 = wb.create_sheet('4.Validaciones')
-        ws4.append(['Confirme que todo este correcto con los datos XML antes de seguir', None])
-        ws4.append([None, None])
-        ws4.append(['Tipo de Validación', 'Resultado'])
-        ws4.append(['Validación del Contribuyente', '=IF(AND(Tabla1[[#All],[ValidacionContribuyente]]),"Todo correcto, el contribuyente es comprador o vendedor","Existen Errores. Revisar")'])
-        ws4.append(['Validación Ano', '=IF(AND(Tabla1[[#All],[ValidacionAno]]),"Todo correcto","Existen Errores. Revisar")'])
-
-        # 5. 5.Clasificacion
-        ws5 = wb.create_sheet('5.Clasificacion')
-        ws5.append(['Clasifique los artículos presentes en los XML', None, None, None, None, None, None, None])
-        ws5.append(['Dar click derecho y actualizar sobre la columna de abajo', None, None, None, None, None, None, None])
-        ws5.append([None]*8)
-        ws5.append(['Vendedor', 'Mín. de IVA', 'Máx. de IVA', 'Impuesto', 'Clasificación', None, 'Información para ventas exentas y no sujetas', None])
-        ws5.append(['TeleCable S.A.', None, None, None, None, None, 'Exento', 'Bienes o servicios especificos que por el momento no tienen impuesto.'])
-
-        # 6. 6.LiquidacionIVA
-        ws6 = wb.create_sheet('6.LiquidacionIVA')
-        ws6.append(['Liquidación del IVA', None, None, None])
-        ws6.append([None]*4)
-        ws6.append(['Clase IVA', 'Monto', None, None])
-        ws6.append(['Repercutido', "=SUMIF(Tabla1[CaseIVA],'6.LiquidacionIVA'!A4,Tabla1[MontoIVA])", None, None])
-        ws6.append(['Soportado', "=SUMIF(Tabla1[CaseIVA],'6.LiquidacionIVA'!A5,Tabla1[MontoIVA])", None, None])
-
-        # 7. D-104-2
-        ws7 = wb.create_sheet('D-104-2')
-        ws7.append(['Información para llenado del formulario D 104-2', None, None, None, None, None, None, None, None, None])
-        ws7.append([None]*10)
-        ws7.append(['Redond. (decim.)', 0, None, None, None, None, None, None, None, None])
-        ws7.append([None]*10)
-        ws7.append(['Ventas Totales', None, None, None, None, None, None, None, None, None])
-
+    def export_full_xlsx(self, xlsx_output_filename):
+        """Generate an XLSX file matching all sheets and formulas of target.xlsx, with dynamic data for 3.DatosXML4.4."""
+        wb = openpyxl.Workbook()
+        wb.remove(wb.active)
+        self._create_sheet_contribuyente(wb)
+        self._create_sheet_proprocionalidad(wb)
+        self._create_sheet_datosxml44(wb)
+        self._create_sheet_validaciones(wb)
+        self._create_sheet_clasificacion(wb)
+        self._create_sheet_liquidacioniva(wb)
+        self._create_sheet_d104_2(wb)
+        self._apply_styles(wb)
         wb.save(xlsx_output_filename)
